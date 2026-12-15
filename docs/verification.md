@@ -1,5 +1,7 @@
 # 验证记录（2026-10-23）
 
+> 说明：§1–§7 是 0.1.1 在 DSH 0.2.1-rc.2 下的端到端验收记录（历史）；0.2.0 面向 DSH 0.3.0-rc.2 的离线升级验证见 §8。
+
 环境：Windows 11、Node v24.14.0、DSH 0.2.1-rc.2（源码 checkout `D:\Work\GitHub\deepseek-harness`，运行中的 Web host 由该 checkout 启动）、pnpm 12.6.0。
 
 ## 1. 自动化测试
@@ -106,3 +108,13 @@ dsh plugin --profile wmcp-gitcheck add git+https://github.com/Jinngoo/dsh-worksp
 - 子 agent 的“重复进程/连接”只在测试中通过 `mountInSubagents` 开关验证语义；未在真实多级 subagent 会话里统计进程数。
 - `watch` 的 remount 以 integration 测试覆盖（真实 fs 变化 + 轮询），未在真实模型会话中演示。
 - SSE 传输不支持；`${VAR}` 环境变量展开未实现（见 README §9）。
+
+## 8. 0.2.0 升级验证（2026-12-15，DSH 0.3.0-rc.2，离线）
+
+环境：Windows、Node v24.14.0、pnpm 12.4.1、DSH 源码 checkout `E:\Work\Git\deepseek-harness` HEAD `5cbf6b8d61`（0.3.0-rc.2）。仅验证本包源码/构建产物；profile 热重载与真实会话由 lead 实机复核。
+
+- `pnpm install`：依赖升到 0.3.0-rc.2 补齐成功；pnpm 的 release-age 冷却由仓库内 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`（pnpm 自动写入 0.3.0-rc.2 各包）放行，未改全局配置。
+- `pnpm typecheck`：通过（修复 `WorkspaceMcpSessionHeader.origin` 与 DSH 0.3 `SessionHeader` 的 `'side' | 'rewind'` 不兼容）。
+- `pnpm test`：2 个文件 24 条全部通过（config 16 + integration 8）。测试 harness 已迁到 0.3 API：`ctx.tools.getAll(agent)` 取代 `ctx.tools.schemas(agent)`；`ctx.tools.execute({ agent, calls: [...], signal })` 批式调用取代单调用；`ctx.agents.create()` 去掉已删除的 `parentAgent` 选项。
+- `pnpm build`：重写 `lib/`；`lib/config.js` 包含新的 `origin === 'subagent'` 判定，`lib/index.js` / `lib/index.d.ts` 重新生成。
+- 未在运行中的 web profile 中热重载本包，也未跑真实模型会话；§2–§5 的端到端结论仍属 0.1.1 / DSH 0.2.x。

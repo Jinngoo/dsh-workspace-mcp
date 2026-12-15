@@ -1,6 +1,6 @@
 {
   "name": "@jinngoo/dsh-workspace-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "DSH Bundle：工作区级 MCP 配置。每个会话启动时读取该会话工作区根下的 .dsh/mcp.json，把声明的每个 MCP 服务器挂成 agent 作用域的 MCP client，工具以 mcp__<serverName>__<tool> 出现在该会话。无需为每个项目新建 profile。",
   "author": "Jinngoo <jinngoo@qq.com> (https://github.com/Jinngoo)",
   "license": "MIT",
@@ -17,7 +17,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": "^0.2.0-rc.1"
+    "dsh": "^0.3.0-rc.2"
   },
   "keywords": [
     "deepseek",
@@ -64,23 +64,23 @@
     "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.5",
-    "@deepseek-ai/dsh-agent": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-mcp-client": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-session": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-working-directory": "^0.2.0-rc.1"
+    "@deepseek-ai/cordis": "^4.2.0",
+    "@deepseek-ai/dsh-agent": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-mcp-client": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-working-directory": "^0.3.0-rc.2"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "^3.18.5"
+    "@deepseek-ai/schemastery": "^3.20.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.0.5",
-    "@deepseek-ai/dsh-agent": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-mcp-client": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-session": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-working-directory": "0.2.1-rc.2",
-    "@deepseek-ai/dsh-agent-loop-testkit": "0.2.1-rc.2",
-    "@deepseek-ai/schemastery": "^3.18.5",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-agent-loop-testkit": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "^3.20.0",
     "@modelcontextprotocol/node": "2.0.0",
     "@modelcontextprotocol/server": "2.2.0",
     "@types/node": "^22.20.0",

@@ -100,20 +100,20 @@ async function setup(plugin: Partial<WorkspaceMcp.Config> = {}) {
 }
 
 function toolNames(ctx: Context, agent: Agent): string[] {
-  return ctx.tools.schemas(agent).map(schema => schema.name)
+  return ctx.tools.getAll(agent).map(tool => tool.name)
 }
 
 async function ping(ctx: Context, agent: Agent): Promise<string> {
-  const result = await ctx.tools.execute({
+  const outcome = await ctx.tools.execute({
     agent,
-    name: PING,
-    arguments: {},
-    callId: 'integration-call' as never,
+    calls: [{ type: 'tool-call', id: 'integration-call' as never, name: PING, arguments: '{}' }],
     signal: new AbortController().signal,
   })
+  const result = outcome.results[0]?.result
+  if (result === undefined) throw new Error('ping produced no tool result')
   if (result.isError) throw new Error(`ping failed: ${JSON.stringify(result.error)}`)
-  const value = result.value as { content?: Array<{ type: string; text?: string }> }
-  return value.content?.find(block => block.type === 'text')?.text ?? ''
+  const text = result.content.find(block => block.type === 'text')
+  return text !== undefined && 'text' in text ? text.text : ''
 }
 
 async function waitFor(check: () => Promise<boolean> | boolean, timeoutMs = 10_000): Promise<void> {
@@ -221,7 +221,6 @@ describe('workspace-mcp', () => {
     const parent = await harness.create(SessionId('subagent-parent'), {}, { cwd: root })
     const child = await ctx.agents.create({
       sessionId: SessionId('subagent-child'),
-      parentAgent: parent,
       meta: { cwd: root, origin: 'subagent', parentSession: parent.session.id },
     })
     cleanups.push(() => child.dispose())
@@ -239,7 +238,6 @@ describe('workspace-mcp', () => {
     const parent = await harness.create(SessionId('subagent-parent-on'), {}, { cwd: root })
     const child = await ctx.agents.create({
       sessionId: SessionId('subagent-child-on'),
-      parentAgent: parent,
       meta: { cwd: root, origin: 'subagent', parentSession: parent.session.id },
     })
     cleanups.push(() => child.dispose())

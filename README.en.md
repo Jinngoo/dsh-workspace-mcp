@@ -10,6 +10,8 @@ On every `agent/created`, the plugin resolves the **immutable** session project 
 
 ## Install
 
+Requires DSH 0.3.x (`engines.dsh: ^0.3.0-rc.2`, from plugin 0.2.0). On DSH 0.2.x use the previous `@jinngoo/dsh-workspace-mcp@0.1.x` release (`^0.2.0-rc.1`).
+
 Published on npm:
 
 ```bash
@@ -65,6 +67,8 @@ An ACP-style array with explicit `name` is accepted too. `serverName` must match
 | `stdioAllowlist` | `[]` | optional guard rail for stdio commands |
 | `mountInSubagents` | **`false`** | also mount for subagent children |
 | `toolCallTimeoutMs` | unset | default per-call MCP timeout |
+
+Subagent gating follows DSH 0.3's `SessionHeader`: only `origin === 'subagent'` counts as a subagent. Side conversations and rewind children also carry a `parentSession` but are ordinary sessions, so they still receive the workspace's MCP servers.
 
 ## Security boundary
 

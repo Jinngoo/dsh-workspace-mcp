@@ -24,10 +24,13 @@
  * 4. stdio means arbitrary local command execution from a file that may arrive
  *    with a cloned repository, so it is opt-in (`allowStdio`, default false).
  *    HTTP-only workspaces work with zero configuration.
- * 5. Subagents inherit the parent's `cwd`; by default they do **not** remount
- *    the workspace's servers (`mountInSubagents: false`) to avoid a process or
- *    connection per delegated agent. Set it to true when delegated tasks need
- *    the same tools.
+ * 5. Subagents (`header.origin === 'subagent'`) inherit the parent's `cwd`;
+ *    by default they do **not** remount the workspace's servers
+ *    (`mountInSubagents: false`) to avoid a process or connection per delegated
+ *    agent. Side conversations and rewind children also carry a
+ *    `parentSession` but are ordinary sessions, so they still receive the
+ *    workspace's servers. Set `mountInSubagents` to true when delegated tasks
+ *    need the same tools.
  *
  * @module @jinngoo/dsh-workspace-mcp
  */
@@ -71,7 +74,18 @@ export interface Config {
   toolCallTimeoutMs?: number
 }
 
-export const Config: z<Config> = z.object({
+/** Row configuration before Schemastery fills in the defaults. */
+export interface ConfigInput {
+  fileName?: string
+  watch?: boolean
+  startupTimeoutMs?: number
+  allowStdio?: boolean
+  stdioAllowlist?: string[]
+  mountInSubagents?: boolean
+  toolCallTimeoutMs?: number
+}
+
+export const Config: z<ConfigInput, Config> = z.object({
   fileName: z.string().default('.dsh/mcp.json'),
   watch: z.boolean().default(false),
   startupTimeoutMs: z.number().step(1).min(1).default(10_000),
@@ -296,7 +310,9 @@ export function apply(ctx: Context, config: Config): void {
       return
     }
     if (signal?.aborted === true) return
-    const workingDirectory = ctx.get('workingDirectory') as { defaultDirectory?: string } | undefined
+    // `@deepseek-ai/dsh-working-directory` augments `Context`; `defaultDirectory`
+    // is still the deployment fallback in DSH 0.3.
+    const workingDirectory = ctx.get('workingDirectory')
     const root = resolveWorkspaceRoot(header.cwd, workingDirectory?.defaultDirectory)
     const state: AgentState = {
       agent,

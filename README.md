@@ -32,7 +32,7 @@ DSH 的配置层只有：profile bundles → profile `cordis.patch.yml` → `$DS
 
 ## 3. 安装
 
-> 前提：DSH 0.2.x（`engines.dsh: ^0.2.0-rc.1`）。
+> 前提：DSH 0.3.x（`engines.dsh: ^0.3.0-rc.2`，本包 0.2.0 起）。仍在使用 DSH 0.2.x 的请安装旧版 `@jinngoo/dsh-workspace-mcp@0.1.x`（对应 `^0.2.0-rc.1`）。
 
 方式一（推荐，npm registry）：
 
@@ -163,13 +163,15 @@ dsh plugin --profile <profile> add <克隆目录的绝对路径>
 
 如果委派出去的任务确实需要 MCP 工具，把 `mountInSubagents` 设为 `true` 即可（每个 agent 独立挂载，隔离正确但资源按 agent 数增长）。
 
+判定依据：DSH 0.3 的 `SessionHeader` 以 `origin === 'subagent'` 区分真正的子 agent；`parentSession` 只表示「直接创建者 / 来源」，`side`（侧边会话）与 `rewind`（回退子会话）也会带 `parentSession`，但它们不是子 agent，仍按普通会话挂载工作区 MCP 服务器。0.1.x 曾把「带 `parentSession`」也判为子 agent，0.2.0 起已按新 `SessionHeader` 约定收紧为只看 `origin`。
+
 ## 8. 验收 / 自检
 
-自动化测试（23 条）：
+自动化测试（24 条）：
 
 ```sh
 pnpm install
-pnpm test        # 15 条解析单测 + 8 条 production AgentLoop + 真实 HTTP MCP fixture 集成测试
+pnpm test        # 16 条解析单测 + 8 条 production AgentLoop + 真实 HTTP MCP fixture 集成测试
 pnpm typecheck
 pnpm build
 ```

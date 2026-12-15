@@ -197,9 +197,13 @@ describe('resolveWorkspaceRoot', () => {
 })
 
 describe('isSubagentHeader', () => {
-  it('detects subagent lineage from origin or parentSession', () => {
+  it('classifies subagents by origin only, as SessionHeader specifies', () => {
     expect(isSubagentHeader({ origin: 'subagent' })).toBe(true)
-    expect(isSubagentHeader({ parentSession: 'parent' })).toBe(true)
+    // Side conversations and rewind children also carry parentSession, but
+    // they are not subagents and must receive workspace MCP servers.
+    expect(isSubagentHeader({ parentSession: 'parent' })).toBe(false)
+    expect(isSubagentHeader({ origin: 'side', parentSession: 'parent' })).toBe(false)
+    expect(isSubagentHeader({ origin: 'rewind', parentSession: 'parent' })).toBe(false)
     expect(isSubagentHeader({ cwd: 'D:\\work' })).toBe(false)
     expect(isSubagentHeader({})).toBe(false)
   })

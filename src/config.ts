@@ -76,7 +76,12 @@ export class WorkspaceMcpFileError extends Error {
 export interface WorkspaceMcpSessionHeader {
   readonly cwd?: string | undefined
   readonly parentSession?: unknown
-  readonly origin?: 'subagent' | undefined
+  /**
+   * Coarse session classification. DSH 0.3 types this as
+   * `'subagent' | 'side' | 'rewind'`; kept as a string here so this module
+   * stays independent of `@deepseek-ai/dsh-session`.
+   */
+  readonly origin?: string | undefined
 }
 
 /**
@@ -92,9 +97,18 @@ export function resolveWorkspaceRoot(cwd: string | undefined, defaultDirectory: 
   return resolve(typeof chosen === 'string' && chosen.trim().length > 0 ? chosen : process.cwd())
 }
 
-/** Whether a session is a subagent child (`origin`/`parentSession` lineage). */
+/**
+ * Whether a session is a subagent child.
+ *
+ * DSH 0.3's `SessionHeader` defines `origin: 'subagent'` as the classification
+ * and documents that `parentSession` alone does not make a session a subagent:
+ * `side` conversations and `rewind` children also name a `parentSession`.
+ * Checking `parentSession` here would wrongly withhold workspace MCP servers
+ * from those non-subagent sessions. Subagent children are created with
+ * `origin: 'subagent'` by the subagent manager.
+ */
 export function isSubagentHeader(header: WorkspaceMcpSessionHeader): boolean {
-  return header.origin === 'subagent' || header.parentSession !== undefined
+  return header.origin === 'subagent'
 }
 
 /**

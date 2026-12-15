@@ -24,10 +24,13 @@
  * 4. stdio means arbitrary local command execution from a file that may arrive
  *    with a cloned repository, so it is opt-in (`allowStdio`, default false).
  *    HTTP-only workspaces work with zero configuration.
- * 5. Subagents inherit the parent's `cwd`; by default they do **not** remount
- *    the workspace's servers (`mountInSubagents: false`) to avoid a process or
- *    connection per delegated agent. Set it to true when delegated tasks need
- *    the same tools.
+ * 5. Subagents (`header.origin === 'subagent'`) inherit the parent's `cwd`;
+ *    by default they do **not** remount the workspace's servers
+ *    (`mountInSubagents: false`) to avoid a process or connection per delegated
+ *    agent. Side conversations and rewind children also carry a
+ *    `parentSession` but are ordinary sessions, so they still receive the
+ *    workspace's servers. Set `mountInSubagents` to true when delegated tasks
+ *    need the same tools.
  *
  * @module @jinngoo/dsh-workspace-mcp
  */
@@ -52,7 +55,17 @@ export interface Config {
     /** Default per-call MCP timeout forwarded to every server. */
     toolCallTimeoutMs?: number;
 }
-export declare const Config: z<Config>;
+/** Row configuration before Schemastery fills in the defaults. */
+export interface ConfigInput {
+    fileName?: string;
+    watch?: boolean;
+    startupTimeoutMs?: number;
+    allowStdio?: boolean;
+    stdioAllowlist?: string[];
+    mountInSubagents?: boolean;
+    toolCallTimeoutMs?: number;
+}
+export declare const Config: z<ConfigInput, Config>;
 /**
  * Register the workspace-level MCP row.
  *
