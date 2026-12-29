@@ -222,3 +222,9 @@ dsh-workspace-mcp/
 | 会话创建变慢 | 调小 `startupTimeoutMs`，或检查 MCP 服务器启动耗时；超时后会放行会话。 |
 | 改了 `.dsh/mcp.json` 不生效 | `watch` 默认 `false`：默认只在会话创建时读取；需要热更新就开 `watch: true`，或新建会话。 |
 | 子 agent 没有 MCP 工具 | 默认 `mountInSubagents: false`；需要时开启。 |
+
+## 许可
+
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
+本项目采用 **MIT + No Capture License（MITNC-1.1）**，属于 source-available（非 OSI 开源）许可证。完整条款见 [LICENSE](LICENSE)。

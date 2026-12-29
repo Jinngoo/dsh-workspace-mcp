@@ -75,3 +75,9 @@ Subagent gating follows DSH 0.3's `SessionHeader`: only `origin === 'subagent'` 
 `.dsh/mcp.json` is a workspace file that may arrive with a cloned repository, so stdio is opt-in by default and HTTP should still be reviewed as untrusted input (SSRF, injected prompt text, credentials in `headers`). MCP tools go through the normal ToolRuntime permission flow — this plugin never bypasses it.
 
 See the Chinese README (`README.md`) for the full design notes, verification checklist, and troubleshooting.
+
+## License
+
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
+This project is licensed under the **MIT + No Capture License (MITNC-1.1)** — source-available, not OSI open source. See [LICENSE](LICENSE) for the full terms.
